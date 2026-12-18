@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f7fb">
+<title>NIGHTWATCH — Trading Control Center</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e6eaf1;--blue:#315efb;--green:#159b69;--red:#d84b55;--amber:#b7791f;--shadow:0 8px 28px rgba(24,39,75,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:13px;background:#172033;color:white;display:grid;place-items:center;font-weight:800;letter-spacing:-1px}.brand h1{font-size:18px;margin:0;letter-spacing:.08em}.brand small{color:var(--muted)}
+.pill{border:1px solid #dbe3f0;border-radius:99px;padding:7px 11px;color:#526078;background:#f8faff;font-size:12px;font-weight:700}
+main{max-width:1180px;margin:24px auto;padding:0 18px 40px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:20px}.intro h2{font-size:26px;margin:0 0 5px}.intro p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow);min-width:0}.span-8{grid-column:span 8}.span-4{grid-column:span 4}.span-6{grid-column:span 6}.span-12{grid-column:span 12}
+.card h3{font-size:15px;margin:0 0 14px}.muted{color:var(--muted)}.metric{font-size:32px;font-weight:800;letter-spacing:-1px;margin:4px 0}.sub{font-size:12px;color:var(--muted)}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric-box{background:#f8faff;border:1px solid var(--line);border-radius:13px;padding:14px}.metric-box .metric{font-size:25px}
+.progress{height:9px;border-radius:99px;background:#edf0f6;overflow:hidden;margin:12px 0 7px}.progress>div{height:100%;background:var(--blue);width:0%;transition:width .2s}
+label{display:block;font-size:12px;font-weight:700;color:#5c687d;margin:0 0 6px}
+input,select{width:100%;border:1px solid #dce2ec;border-radius:10px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit;outline:none}
+input:focus,select:focus{border-color:#8ba4ff;box-shadow:0 0 0 3px #315efb18}
+.field{margin-bottom:13px}.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}
+.market-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.market{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:12px}
+.market span{font-weight:650}.market input{width:18px;height:18px;accent-color:var(--blue)}
+.switchline{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.switchline:last-child{border:0}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:750;font:inherit;cursor:pointer}
+button.secondary{background:#eef2ff;color:#3152c9}button.danger{background:#fff0f0;color:#b63842;border:1px solid #f3d2d4}button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.status{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:750;color:#64748b}.dot{width:8px;height:8px;border-radius:50%;background:#a0aec0}.dot.green{background:var(--green)}.dot.red{background:var(--red)}
+.notice{background:#fff9e9;border:1px solid #f2e2b8;border-radius:12px;padding:12px;color:#75551a;font-size:12px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:22px}
+@media(max-width:800px){.span-8,.span-4,.span-6{grid-column:span 12}.intro{align-items:flex-start;flex-direction:column}.metric-row{grid-template-columns:1fr 1fr}.metric-row .metric-box:last-child{grid-column:span 2}}
+@media(max-width:440px){.market-list,.row{grid-template-columns:1fr;display:grid}.metric{font-size:27px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark">NW</div><div><h1>NIGHTWATCH</h1><small>Trading control center · Demo prototype</small></div></div>
+ <div class="pill">READ-ONLY DATA TEST · NO ORDER EXECUTION</div>
+</header>
+<main>
+ <div class="intro"><div><h2>Control your trading system</h2><p>Configure markets, targets and risk limits. Record demo results and test the rules.</p></div><div class="status"><i class="dot" id="statusDot"></i><span id="statusText">Monitoring disabled</span></div></div>
+ <div class="grid">
+  <section class="card span-8">
+   <h3>Account overview</h3>
+   <div class="metric-row">
+    <div class="metric-box"><div class="sub">Demo balance</div><div class="metric" id="balanceView">$100.00</div></div>
+    <div class="metric-box"><div class="sub">Today's net P/L</div><div class="metric" id="profitView">$0.00</div></div>
+    <div class="metric-box"><div class="sub">Peak daily profit</div><div class="metric" id="peakView">$0.00</div></div>
+   </div>
+   <div style="margin-top:19px;display:flex;justify-content:space-between;gap:10px"><b>Daily target progress</b><b id="progressLabel">$0 / $100</b></div>
+   <div class="progress"><div id="progressBar"></div></div>
+   <div class="sub" id="floorText">Profit-lock floor not reached/configured.</div>
+   <div class="notice">Market data is read-only. NIGHTWATCH does not place broker orders. Live streaming and automatic chart analysis are not enabled in this starter build.</div>
+  </section>
+  <section class="card span-4">
+   <h3>System state</h3>
+   <div class="metric" style="font-size:22px" id="systemState">STANDBY</div>
+   <p class="sub" id="systemReason">No live market feed connected.</p>
+   <div class="switchline"><span>Automatic analysis</span><b>Not connected</b></div>
+   <div class="switchline"><span>Automatic execution</span><b>Disabled</b></div>
+   <div class="switchline"><span>Minimum payout</span><b>80%</b></div>
+   <div class="switchline"><span>Daily reset</span><b>00:00 WAT</b></div>
+  </section>
+  <section class="card span-6">
+   <h3>Challenge and risk settings</h3>
+   <div class="row">
+    <div class="field"><label>Starting balance ($)</label><input id="starting" type="number" min="1" value="100"></div>
+    <div class="field"><label>Daily profit target ($)</label><input id="target" type="number" min="1" value="100"></div>
+   </div>
+   <div class="row">
+    <div class="field"><label>Daily loss limit ($)</label><input id="lossLimit" type="number" min="0" value="20"></div>
+    <div class="field"><label>Minimum payout (%)</label><input value="80" disabled></div>
+   </div>
+   <div class="field"><label>Stake mode</label><select id="stakeMode"><option value="fixed">Fixed dollar amount</option><option value="percent">Percentage of current balance</option></select></div>
+   <div class="row">
+    <div class="field"><label id="stakeLabel">Stake amount ($)</label><input id="stakeValue" type="number" min="0.01" step="0.01" value="3"></div>
+    <div class="field"><label>Calculated stake</label><input id="stakeCalculated" value="$3.00" disabled></div>
+   </div>
+   <h3 style="margin-top:10px">Profit lock / maximum giveback</h3>
+   <div class="row">
+    <div class="field"><label>Giveback mode</label><select id="giveMode"><option value="fixed">Fixed dollars</option><option value="percent">Percentage of peak profit</option></select></div>
+    <div class="field"><label id="giveLabel">Maximum giveback ($)</label><input id="giveValue" type="number" min="0" step="0.01" placeholder="Set your limit"></div>
+   </div>
+   <div class="sub">When net daily profit falls from its peak by this amount, the demo logger locks for the day. Leave blank to keep profit lock unconfigured.</div>
+   <div class="actions"><button id="saveSettings">Save settings</button><button class="secondary" id="resetDay">Reset demo day</button></div>
+  </section>
+  <section class="card span-6">
+   <h3>Active OTC markets</h3>
+   <p class="sub">Choose which instruments the future scanner should monitor.</p>
+   <div class="market-list">
+     <label class="market"><span>EUR/USD OTC</span><input type="checkbox" class="marketCheck" value="EURUSD_otc" checked></label>
+     <label class="market"><span>GBP/USD OTC</span><input type="checkbox" class="marketCheck" value="GBPUSD_otc" checked></label>
+     <label class="market"><span>USD/JPY OTC</span><input type="checkbox" class="marketCheck" value="USDJPY_otc" checked></label>
+     <label class="market"><span>AUD/USD OTC</span><input type="checkbox" class="marketCheck" value="AUDUSD_otc" checked></label>
+     <label class="market"><span>BTC/USD OTC</span><input type="checkbox" class="marketCheck" value="BTCUSD_otc" checked></label>
+    </div>
+   <h3 style="margin-top:22px">Strategy preferences</h3>
+   <div class="switchline"><span>Primary chart timeframe</span><b>5 seconds</b></div>
+   <div class="switchline"><span>Expiry choices</span><b>15s / 30s</b></div>
+   <div class="switchline"><span>Session bias</span><select id="bias" style="max-width:150px"><option>Neutral</option><option>Bullish</option><option>Bearish</option></select></div>
+   <div class="switchline"><span>Uncertain setup</span><b>Wait, then skip</b></div>
+   <div class="switchline"><span>Countertrend trades</span><b>Allowed with strong evidence</b></div>
+  </section>
+
+  <section class="card span-12" id="liveDataPanel">
+   <h3>OTC data connection</h3>
+   <p class="sub">Read-only Pocket Option OTC data via OTCharts. Your API key stays on the Netlify server, never in this page.</p>
+   <div class="row">
+    <div class="field"><label>Market</label><select id="feedSymbol">
+     <option value="EURUSD_otc">EUR/USD OTC</option><option value="GBPUSD_otc">GBP/USD OTC</option>
+     <option value="USDJPY_otc">USD/JPY OTC</option><option value="AUDUSD_otc">AUD/USD OTC</option>
+     <option value="BTCUSD_otc">BTC/USD OTC</option>
+    </select></div>
+    <div class="field"><label>Timeframe</label><input value="5 seconds" disabled></div>
+   </div>
+   <div class="actions"><button id="checkFeed">Check connection &amp; symbols</button><button class="secondary" id="loadCandles">Load latest 5-second candles</button></div>
+   <div id="feedStatus" class="notice" aria-live="polite">Not connected. Deploy this package to Netlify and add OTCHARTS_API_KEY in Site configuration → Environment variables.</div>
+   <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Time</th><th>Open</th><th>High</th><th>Low</th><th>Close</th></tr></thead><tbody id="candleRows"><tr><td colspan="5" class="empty">No market data loaded.</td></tr></tbody></table></div>
+   <p class="sub" style="margin-top:10px">The free OTCharts key allows limited REST testing but does not include live streaming or payout data. This starter build loads candles only when requested; it does not poll continuously or place trades.</p>
+  </section>
+  <section class="card span-12" id="strategyLab">
+   <h3>NIGHTWATCH strategy engine · Simulation lab</h3>
+   <p class="sub">Evaluate a setup against your current rules. Candle loading is available below, but automatic pattern detection is not yet enabled.</p>
+   <div class="row">
+    <div class="field"><label>Setup pattern</label><select id="setupPattern"><option value="low_drive_buy">Large bearish candle closes at significant low → BUY</option><option value="spike_rejection">Spike rejection → 5-second confirmation</option><option value="high_recovery_sell">High-level rejection + recovery spike → SELL evaluation</option></select></div>
+    <div class="field"><label>Market payout (%)</label><input id="enginePayout" type="number" min="0" max="1000" value="80"></div>
+   </div>
+   <div class="row">
+    <div class="field"><label>Is the relevant level significant?</label><select id="levelValid"><option value="yes">Yes — confirmed from surrounding levels</option><option value="no">No</option><option value="unsure">Unsure</option></select></div>
+    <div class="field"><label>Preceding price action</label><select id="priorContext"><option value="supports">Supports the proposed direction</option><option value="opposes">Opposes the proposed direction</option><option value="unclear">Unclear / mixed</option><option value="weak">Lacked momentum</option></select></div>
+   </div>
+   <div class="row">
+    <div class="field"><label>Confirmation candle</label><select id="candleClosed"><option value="yes">Closed</option><option value="no">Still forming</option></select></div>
+    <div class="field"><label>Rejection / follow-through</label><select id="rejectionState"><option value="confirmed">Confirmed</option><option value="forming">Forming / needs observation</option><option value="invalid">Invalidated</option><option value="none">Not present</option></select></div>
+   </div>
+   <div class="row">
+    <div class="field"><label>5-second wait completed? (spike pattern)</label><select id="waitComplete"><option value="yes">Yes</option><option value="no">No</option><option value="na">Not applicable</option></select></div>
+    <div class="field"><label>Manual directional bias</label><select id="engineBias"><option>Neutral</option><option>Bullish</option><option>Bearish</option></select></div>
+   </div>
+   <div class="actions"><button id="evaluateSetup">Evaluate setup</button><button class="secondary" id="clearSetup">Clear evaluation</button></div>
+   <div id="engineResult" class="notice" aria-live="polite">Awaiting setup details. NIGHTWATCH will explain what is missing or why a setup is rejected.</div>
+   <div class="sub" style="margin-top:10px">Important: numeric definitions for “large candle”, “significant level”, and “strong rejection” are not yet calibrated from enough examples. The engine deliberately asks for these observations rather than inventing thresholds.</div>
+  </section>
+  <section class="card span-12">
+   <h3>Demo trade logger</h3>
+   <p class="sub">Manually record hypothetical outcomes to test balance, target, loss-limit and profit-lock behaviour. This is not a live signal or broker connection.</p>
+   <div class="row">
+    <div class="field"><label>Instrument</label><select id="instrument"><option value="EURUSD_otc">EUR/USD OTC</option><option value="GBPUSD_otc">GBP/USD OTC</option><option value="USDJPY_otc">USD/JPY OTC</option><option value="AUDUSD_otc">AUD/USD OTC</option><option value="BTCUSD_otc">BTC/USD OTC</option></select></div>
+    <div class="field"><label>Direction</label><select id="direction"><option>CALL</option><option>PUT</option></select></div>
+    <div class="field"><label>Payout (%)</label><input id="payout" type="number" min="0" max="1000" value="80"></div>
+    <div class="field"><label>Outcome</label><select id="outcome"><option value="win">Win</option><option value="loss">Loss</option><option value="tie">Tie / refund</option></select></div>
+   </div>
+   <div class="row">
+    <div class="field"><label>Stake ($)</label><input id="tradeStake" type="number" min="0.01" step="0.01" value="3"></div>
+    <div class="field"><label>Notes (optional)</label><input id="notes" placeholder="Setup / price behaviour observed"></div>
+   </div>
+   <div class="actions"><button id="recordTrade">Record demo result</button><button class="danger" id="clearHistory">Clear demo history</button></div>
+   <div style="overflow-x:auto;margin-top:16px"><table><thead><tr><th>Time</th><th>Instrument</th><th>Direction</th><th>Stake</th><th>Payout</th><th>Outcome</th><th>Net P/L</th></tr></thead><tbody id="history"><tr><td colspan="7" class="empty">No demo trades recorded yet.</td></tr></tbody></table></div>
+  </section>
+ </div>
+</main>
+<footer>NIGHTWATCH prototype · Local browser data only · No broker integration, live quotes or real-money execution.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let state={balance:100,profit:0,peak:0,locked:false,reason:"No live market feed connected.",history:[],settings:{starting:100,target:100,lossLimit:20,stakeMode:"fixed",stakeValue:3,giveMode:"fixed",giveValue:""},markets:["EURUSD_otc","GBPUSD_otc","USDJPY_otc","AUDUSD_otc","BTCUSD_otc"],bias:"Neutral"};
+function save(){localStorage.setItem("nightwatch_demo_v1",JSON.stringify(state))}
+function load(){try{let s=JSON.parse(localStorage.getItem("nightwatch_demo_v1"));if(s)state={...state,...s,settings:{...state.settings,...s.settings}}}catch(e){}}
+function money(n){return (n<0?"-$":"$")+Math.abs(n).toFixed(2)}
+function calcStake(){let v=+state.settings.stakeValue||0;return state.settings.stakeMode==="percent"?state.balance*v/100:v}
+function giveback(){let v=+state.settings.giveValue;if(!Number.isFinite(v)||v<=0)return null;return state.settings.giveMode==="percent"?state.peak*v/100:v}
+function stopCheck(){
+ let target=+state.settings.target, loss=+state.settings.lossLimit, gb=giveback();
+ if(state.profit>=target){state.locked=true;state.reason="Daily profit target reached."}
+ else if(loss>0&&state.profit<=-loss){state.locked=true;state.reason="Daily loss limit reached."}
+ else if(gb!==null&&state.peak>0&&state.profit<=state.peak-gb){state.locked=true;state.reason="Profit giveback limit reached."}
+}
+function render(){
+ $("balanceView").textContent=money(state.balance);$("profitView").textContent=money(state.profit);$("profitView").style.color=state.profit>=0?"var(--green)":"var(--red)";$("peakView").textContent=money(state.peak);
+ let target=+state.settings.target||100,pct=Math.max(0,Math.min(100,state.profit/target*100));$("progressBar").style.width=pct+"%";$("progressLabel").textContent=money(state.profit)+" / "+money(target);
+ let gb=giveback();$("floorText").textContent=gb===null?"Profit lock not configured.":`Profit-lock floor: ${money(state.peak-gb)} (peak ${money(state.peak)} less ${money(gb)} giveback).`;
+ $("statusDot").className="dot "+(state.locked?"red":"");$("statusText").textContent=state.locked?"Demo locked: "+state.reason:"Monitoring disabled — no live feed";$("systemState").textContent=state.locked?"LOCKED":"STANDBY";$("systemReason").textContent=state.locked?state.reason:"Dashboard is ready for offline demo logging.";
+ $("stakeCalculated").value=money(calcStake());$("stakeLabel").textContent=state.settings.stakeMode==="percent"?"Stake (% of balance)":"Stake amount ($)";$("giveLabel").textContent=state.settings.giveMode==="percent"?"Maximum giveback (% of peak)":"Maximum giveback ($)";
+ $("history").innerHTML=state.history.length?state.history.slice().reverse().map(t=>`<tr><td>${t.time}</td><td>${t.instrument}</td><td>${t.direction}</td><td>${money(t.stake)}</td><td>${t.payout}%</td><td>${t.outcome}</td><td style="color:${t.pnl>=0?'var(--green)':'var(--red)'}">${money(t.pnl)}</td></tr>`).join(""):'<tr><td colspan="7" class="empty">No demo trades recorded yet.</td></tr>';
+}
+function syncInputs(){
+ $("starting").value=state.settings.starting;$("target").value=state.settings.target;$("lossLimit").value=state.settings.lossLimit;$("stakeMode").value=state.settings.stakeMode;$("stakeValue").value=state.settings.stakeValue;$("giveMode").value=state.settings.giveMode;$("giveValue").value=state.settings.giveValue;$("bias").value=state.bias;
+ document.querySelectorAll(".marketCheck").forEach(c=>c.checked=state.markets.includes(c.value));
+}
+$("saveSettings").onclick=()=>{state.settings={starting:+$("starting").value||100,target:Math.max(1,+$("target").value||100),lossLimit:Math.max(0,+$("lossLimit").value||0),stakeMode:$("stakeMode").value,stakeValue:Math.max(0,+$("stakeValue").value||0),giveMode:$("giveMode").value,giveValue:$("giveValue").value};state.bias=$("bias").value;state.markets=[...document.querySelectorAll(".marketCheck:checked")].map(c=>c.value);if(state.history.length===0){state.balance=state.settings.starting}stopCheck();save();render()};
+$("stakeMode").onchange=()=>{$("stakeLabel").textContent=$("stakeMode").value==="percent"?"Stake (% of balance)":"Stake amount ($)"};
+$("giveMode").onchange=()=>{$("giveLabel").textContent=$("giveMode").value==="percent"?"Maximum giveback (% of peak)":"Maximum giveback ($)"};
+$("stakeValue").oninput=()=>{$("stakeCalculated").value=money($("stakeMode").value==="percent"?state.balance*(+$("stakeValue").value||0)/100:(+$("stakeValue").value||0))};
+$("recordTrade").onclick=()=>{
+ if(state.locked){alert("Demo is locked: "+state.reason+". Use Reset demo day to begin a new test.");return}
+ let stake=+$("tradeStake").value,payout=+$("payout").value,outcome=$("outcome").value;
+ if(!(stake>0)||payout<80){alert("Trade not recorded: stake must be positive and payout must be at least 80%.");return}
+ if(stake>state.balance){alert("Trade not recorded: stake exceeds current demo balance.");return}
+ let pnl=outcome==="win"?stake*payout/100:outcome==="loss"?-stake:0;
+ state.balance+=pnl;state.profit+=pnl;state.peak=Math.max(state.peak,state.profit);
+ state.history.push({time:new Date().toLocaleTimeString("en-NG",{hour:"2-digit",minute:"2-digit"}),instrument:$("instrument").value,direction:$("direction").value,stake,payout,outcome:outcome.toUpperCase(),pnl,notes:$("notes").value});
+ stopCheck();save();render();
+};
+$("resetDay").onclick=()=>{if(!confirm("Reset the demo day? This keeps your trade history but resets today's P/L, peak and lock state."))return;state.balance=state.settings.starting;state.profit=0;state.peak=0;state.locked=false;state.reason="Daily demo counters reset.";save();render()};
+$("clearHistory").onclick=()=>{if(!confirm("Clear all demo trade history and reset the demo balance?"))return;state.balance=state.settings.starting;state.profit=0;state.peak=0;state.locked=false;state.reason="Demo history cleared.";state.history=[];save();render()};
+
+function evaluateSetup(){
+ const pattern=$('setupPattern').value, payout=+$('enginePayout').value, level=$('levelValid').value, prior=$('priorContext').value, closed=$('candleClosed').value, rejection=$('rejectionState').value, wait=$('waitComplete').value, bias=$('engineBias').value;
+ const out=$('engineResult'); let direction=pattern==='low_drive_buy'?'BUY':pattern==='high_recovery_sell'?'SELL':'CONTEXT-DEPENDENT'; let reasons=[];
+ if(!Number.isFinite(payout)||payout<80){out.textContent='SKIP — payout is below the 80% minimum.';return}
+ if(level==='no'){out.textContent='SKIP — the relevant price level is not significant.';return}
+ if(level==='unsure'){out.textContent='WAIT — confirm the level using surrounding highs, lows and neighbouring levels.';return}
+ if(closed==='no'){out.textContent='WAIT — the confirmation candle has not closed.';return}
+ if(rejection==='invalid'){out.textContent='CANCEL — the rejection/confirmation has been invalidated.';return}
+ if(pattern==='low_drive_buy'){
+   if(prior==='opposes'||prior==='unclear'){out.textContent='WAIT / SKIP — the preceding movement does not yet support the BUY interpretation.';return}
+   if(rejection==='forming'||rejection==='none'){out.textContent='REVIEW — your rule for this pattern is a large bearish candle closing at a significant low, followed by immediate BUY evaluation. Confirm the candle really meets your “large candle” definition.';return}
+   direction='BUY'; reasons.push('Bearish candle closed at a significant low; evaluate BUY immediately after close.');
+ } else if(pattern==='spike_rejection'){
+   if(rejection!=='confirmed'){out.textContent='WAIT — spike rejection is not yet confirmed.';return}
+   if(wait!=='yes'){out.textContent='WAIT — complete the 5-second post-rejection observation first.';return}
+   if(prior==='opposes'||prior==='unclear'){out.textContent='WAIT / SKIP — preceding price action does not support the proposed direction.';return}
+   direction='CONTEXT-DEPENDENT'; reasons.push('Spike rejection confirmed and 5-second observation completed; reassess any small recovery and invalidate only if the rejection fails.');
+ } else {
+   if(prior==='weak'){out.textContent='WAIT — weak preceding momentum calls for a brief pause and an observed rejection before deciding.';return}
+   if(rejection!=='confirmed'){out.textContent='WAIT — after the high-level rejection and attempted recovery spike, wait for a confirmed rejection before evaluating SELL.';return}
+   if(prior!=='supports'){out.textContent='WAIT / SKIP — preceding moves do not yet support SELL.';return}
+   direction='SELL'; reasons.push('High-level rejection and attempted recovery spike confirmed; preceding moves support SELL.');
+ }
+ if(bias==='Bullish'&&direction==='SELL'){reasons.push('Manual bias is Bullish: counter-bias setup needs especially strong evidence; human review required.');}
+ if(bias==='Bearish'&&direction==='BUY'){reasons.push('Manual bias is Bearish: counter-bias setup needs especially strong evidence; human review required.');}
+ if(direction==='CONTEXT-DEPENDENT') reasons.push('Select CALL or PUT from the full preceding price context; the engine will not guess.');
+ out.textContent='SETUP PASSES INITIAL RULE CHECK — '+direction+'. '+reasons.join(' ')+ ' No trade is placed.';
+}
+$('evaluateSetup').onclick=evaluateSetup;
+$('clearSetup').onclick=()=>{$('engineResult').textContent='Awaiting setup details.'};
+
+
+async function callOtcApi(params){
+ const q=new URLSearchParams(params);
+ const r=await fetch('/.netlify/functions/otc-data?'+q.toString(),{headers:{'Accept':'application/json'}});
+ const body=await r.json().catch(()=>({error:'Server returned a non-JSON response.'}));
+ if(!r.ok) throw new Error(body.error||('Request failed ('+r.status+').'));
+ return body;
+}
+function showFeedMessage(message,isError=false){
+ const el=$('feedStatus'); el.textContent=message;
+ el.style.background=isError?'#fff0f0':'#eef8f3';
+ el.style.borderColor=isError?'#f3d2d4':'#ccebdc';
+ el.style.color=isError?'#a52d38':'#176b4b';
+}
+$('checkFeed').onclick=async()=>{
+ showFeedMessage('Checking server connection and Pocket Option OTC catalogue…');
+ try{
+  const data=await callOtcApi({resource:'symbols'});
+  const rows=Array.isArray(data.symbols)?data.symbols:[];
+  const wanted=['EURUSD_otc','GBPUSD_otc','USDJPY_otc','AUDUSD_otc','BTCUSD_otc'];
+  const found=wanted.filter(s=>rows.some(x=>x.symbol===s));
+  const missing=wanted.filter(s=>!found.includes(s));
+  showFeedMessage('Connected to OTCharts. Found '+found.length+'/5 requested markets: '+(found.join(', ')||'none')+'.'+(missing.length?' Unavailable in this account/catalogue: '+missing.join(', ')+'.':''));
+ }catch(e){showFeedMessage(e.message+' Check Netlify deployment and the OTCHARTS_API_KEY Functions environment variable.',true);}
+};
+$('loadCandles').onclick=async()=>{
+ const symbol=$('feedSymbol').value;
+ $('candleRows').innerHTML='<tr><td colspan="5" class="empty">Loading…</td></tr>';
+ showFeedMessage('Requesting recent 5-second candles for '+symbol+'…');
+ try{
+  const data=await callOtcApi({resource:'candles',symbol,tf:'5',limit:'12'});
+  const candles=Array.isArray(data.candles)?data.candles:(Array.isArray(data.rows)?data.rows:[]);
+  if(!candles.length) throw new Error('No candle rows returned for '+symbol+'. Check symbol access and the selected book.');
+  $('candleRows').innerHTML=candles.slice().reverse().map(c=>{
+   const time=c.time?new Date(Number(c.time)*1000).toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
+   return '<tr><td>'+time+'</td><td>'+Number(c.open).toFixed(6)+'</td><td>'+Number(c.high).toFixed(6)+'</td><td>'+Number(c.low).toFixed(6)+'</td><td>'+Number(c.close).toFixed(6)+'</td></tr>';
+  }).join('');
+  showFeedMessage('Loaded '+candles.length+' five-second candles for '+symbol+'. One-time history request; not a live stream.');
+ }catch(e){$('candleRows').innerHTML='<tr><td colspan="5" class="empty">No candles returned.</td></tr>';showFeedMessage(e.message,true);}
+};
+
+load();syncInputs();$("engineBias").value=state.bias;render();
+</script>
+</body></html>
